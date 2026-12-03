@@ -1,6 +1,6 @@
 # Simple Churn Prediction Model
 
-End-to-end supervised machine learning pipeline predicting customer churn (`Churn Value`) on the Telco Customer Churn dataset using `scikit-learn` and `joblib`.
+ Supervised machine learning pipeline predicting customer churn (`Churn Value`) on the Telco Customer Churn dataset using `scikit-learn` .
 --- 
 ## Overview & Model Choice
 Customer churn datasets are imbalanced (`1,035` non-churners vs. `374` churners in the `20%` test split, `n = 1,409`). During experimentation across Logistic Regression, SVC, Random Forest, and XGBoost:
