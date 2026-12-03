@@ -1,0 +1,49 @@
+# Simple Churn Prediction Model
+
+End-to-end supervised machine learning pipeline predicting customer churn (`Churn Value`) on the Telco Customer Churn dataset using `scikit-learn` and `joblib`.
+--- 
+## Overview & Model Choice
+Customer churn datasets are imbalanced (`1,035` non-churners vs. `374` churners in the `20%` test split, `n = 1,409`). During experimentation across Logistic Regression, SVC, Random Forest, and XGBoost:
+- **XGBoost** achieved higher overall accuracy (`0.803`) and precision (`0.66`), but missed more churners (`176` false negatives, `0.53` recall, `0.588` F1).
+- **Random Forest** (`0.630` F1, `0.77` recall) and **SVC** (`0.627` F1, `0.79` recall) captured more churners at the cost of higher compute and more false alarms.
+- **Logistic Regression** was selected for the final pipeline because it provides strong churn recall and F1 with fast training/inference and straightforward feature interpretability.
+---
+## Pipeline & Preprocessing
+- **Feature filtering:** Drops identifier, geographic, target-duplicate, and post-outcome/leakage columns (`CustomerID`, `Count`, `City`, `State`, `Country`, `Zip Code`, `Churn Score`, `Lat Long`, `Churn Reason`, `CLTV`, `Churn Label`).
+- **Numeric features (`Tenure Months`, `Monthly Charges`, `Total Charges`):** Coerced to numeric (`errors="coerce"`), imputed with the training median (`SimpleImputer(strategy="median")`), and standardized (`StandardScaler`).
+- **Categorical features:** Imputed with the most frequent value (`SimpleImputer(strategy="most_frequent")`) and one-hot encoded (`OneHotEncoder(handle_unknown="ignore", sparse_output=False)`).
+- **Validation & tuning:** Stratified `80/20` train/test split (`random_state=42`) with 4-fold `GridSearchCV` optimizing `scoring="f1"` over `C` (`[0.1, 1, 10]`) and `l1_ratio` (`[0, 1]`).
+- **Artifact export:** Saves the best fitted pipeline directly to the working directory as `churn_lr_pipeline.joblib`.
+---
+## Latest Results (Test Set, n = 1,409)
+- **Search grid (`lr_params`):** `model__C` in `[0.1, 1, 10]`, `model__l1_ratio` in `[0, 1]` (selected `l1_ratio = 1` / L1 regularization with `liblinear`).
+- **F1 score:** `0.6165`
+---
+**Confusion Matrix/classification report:**
+
+``` text
+confusion matrix:
+
+[[756 279]
+ [ 83 291]]
+ 
+ classification report:
+ 
+ precision    recall  f1-score   support
+
+           0       0.90      0.73      0.81      1035
+           1       0.51      0.78      0.62       374
+
+    accuracy                           0.74      1409
+   macro avg       0.71      0.75      0.71      1409
+weighted avg       0.80      0.74      0.76      1409
+```
+---
+## Setup & Usage
+
+Install dependencies using `uv` :
+
+```bash
+uv sync
+uv run python model.py
+
