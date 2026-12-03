@@ -1,17 +1,14 @@
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import( train_test_split,
-                                     GridSearchCV,
-                                     RandomizedSearchCV,)
+                                     GridSearchCV,)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder,StandardScaler
-from sklearn.compose import ColumnTransformer
-from sklearn.metrics import classification_report,accuracy_score,f1_score,confusion_matrix
+from sklearn.metrics import classification_report,f1_score,confusion_matrix
 from sklearn.linear_model import LogisticRegression
-from sklearn.svm import SVC
 
+import joblib
 
 extracting=pd.read_excel('Telco_customer_churn.xlsx')
 
@@ -86,12 +83,19 @@ lr_params={
     "model__C": [0.1, 1, 10],
     "model__l1_ratio":[0,1],
 }
+xgbclassifier_params={
+    "model__n_estimators":[100,200,300,400],
+    "model__max_depth":[2,3,4,5],
+    "model__learning_rate":[0.003,0.1,0.3],
+
+}
 
 
 
 pipe = Pipeline([
     ("preprocessor", preprocessor),
-    ("model", LogisticRegression(max_iter=1000,class_weight="balanced",random_state=42,solver='liblinear')),
+    ("model", LogisticRegression(random_state=42,solver='liblinear',class_weight='balanced',max_iter=1000)),
+
 ])
 
 grid=GridSearchCV(
@@ -105,8 +109,10 @@ grid=GridSearchCV(
 grid.fit(X_train,y_train)
 pred=grid.predict(X_test)
 
-
+print("best parameters: ",grid.best_params_)
 print("confusion matrix: \n",confusion_matrix(y_test,pred),"\n")
 print("f1 score :",f1_score(y_test,pred))
-print("accuracy score :",accuracy_score(y_test,pred))
 print("classification report :",classification_report(y_test,pred))
+
+
+joblib.dump(grid.best_estimator_, "churn_lr_pipeline.joblib")
