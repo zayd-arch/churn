@@ -47,9 +47,25 @@ weighted avg       0.80      0.74      0.76      1409
 ---
 ## Setup & Usage
 
-Install dependencies using `uv` :
-
 ```bash
 uv sync
-uv run python model.py
+uv run python model.py                 # train, writes churn_lr_pipeline.joblib + metrics.json
+uv run uvicorn app:app --reload        # run the API at http://localhost:8000/docs
+```
+
+### Docker
+
+```bash
+docker build -t churn .
+docker run -p 8000:8000 churn
+```
+
+### Deployment
+
+## API
+
+**Live demo:** https://churn-rlsd.vercel.app/docs
+
+- **Input validation:** request bodies are validated with Pydantic (`BaseModel`).
+- **Lifespan:** the model and metrics are loaded once at server startup with an `asynccontextmanager` lifespan handler and released at shutdown, instead of being reloaded on every request.
 
