@@ -5,10 +5,11 @@ from sklearn.model_selection import( train_test_split,
                                      GridSearchCV,)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder,StandardScaler
-from sklearn.metrics import classification_report,f1_score,confusion_matrix
+from sklearn.metrics import classification_report,f1_score,confusion_matrix,roc_auc_score
 from sklearn.linear_model import LogisticRegression
 
 import joblib
+import json
 
 extracting=pd.read_excel('Telco_customer_churn.xlsx')
 
@@ -107,12 +108,15 @@ grid=GridSearchCV(
 )
 
 grid.fit(X_train,y_train)
-pred=grid.predict(X_test)
+y_pred=grid.predict(X_test)
+y_proba = grid.predict_proba(X_test)[:, 1]
+metrics = {
+    "roc_auc": float(roc_auc_score(y_test, y_proba)),
+    "f1_score": float(f1_score(y_test, y_pred)),
+    "clf_report": classification_report(y_test, y_pred),
+    "best_params": grid.best_params_,
+}
 
-print("best parameters: ",grid.best_params_)
-print("confusion matrix: \n",confusion_matrix(y_test,pred),"\n")
-print("f1 score :",f1_score(y_test,pred))
-print("classification report :",classification_report(y_test,pred))
-
-
+with open("metrics.json", "w") as f:
+    json.dump(metrics, f)
 joblib.dump(grid.best_estimator_, "churn_lr_pipeline.joblib")
