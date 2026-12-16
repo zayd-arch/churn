@@ -8,16 +8,22 @@ Customer churn datasets are imbalanced (`1,035` non-churners vs. `374` churners 
 - **Random Forest** (`0.630` F1, `0.77` recall) and **SVC** (`0.627` F1, `0.79` recall) captured more churners at the cost of higher compute and more false alarms.
 - **Logistic Regression** was selected for the final pipeline because it provides strong churn recall and F1 with fast training/inference and straightforward feature interpretability.
 ---
-## Pipeline & Preprocessing
-- **Feature filtering:** Drops identifier, geographic, target-duplicate, and post-outcome/leakage columns (`CustomerID`, `Count`, `City`, `State`, `Country`, `Zip Code`, `Churn Score`, `Lat Long`, `Churn Reason`, `CLTV`, `Churn Label`).
-- **Numeric features (`Tenure Months`, `Monthly Charges`, `Total Charges`):** Coerced to numeric (`errors="coerce"`), imputed with the training median (`SimpleImputer(strategy="median")`), and standardized (`StandardScaler`).
-- **Categorical features:** Imputed with the most frequent value (`SimpleImputer(strategy="most_frequent")`) and one-hot encoded (`OneHotEncoder(handle_unknown="ignore", sparse_output=False)`).
-- **Validation & tuning:** Stratified `80/20` train/test split (`random_state=42`) with 4-fold `GridSearchCV` optimizing `scoring="f1"` over `C` (`[0.1, 1, 10]`) and `l1_ratio` (`[0, 1]`).
-- **Artifact export:** Saves the best fitted pipeline directly to the working directory as `churn_lr_pipeline.joblib`.
+## Pipeline and Preprocessing
+
+- **Feature filtering:** drops identifier, geographic, target-duplicate, and leakage columns (`CustomerID`, `Count`, `City`, `State`, `Country`, `Zip Code`, `Churn Score`, `Lat Long`, `Churn Reason`, `CLTV`, `Churn Label`).
+- **Numeric features** (`Tenure Months`, `Monthly Charges`, `Total Charges`): coerced to numeric (`errors="coerce"`), median-imputed (`SimpleImputer(strategy="median")`), standardized (`StandardScaler`).
+- **Categorical features:** most-frequent imputation (`SimpleImputer(strategy="most_frequent")`) and one-hot encoding (`OneHotEncoder(handle_unknown="ignore", sparse_output=False)`).
+- **Validation & tuning:** stratified `80/20` train/test split (`random_state=42`). Hyperparameters tuned with 4-fold CV on the training set (`GridSearchCV`, `scoring="f1"`) over `C` (`[0.1, 1, 10]`) and `l1_ratio` (`[0, 1]`). The test set is used only for final evaluation.
+- **Artifacts:** `churn_lr_pipeline.joblib` (full fitted pipeline) and `metrics.json` (test metrics).
 ---
+## API endpoint
+--**Input validation:**wiht the pydantic(BaseModel) module.
+--**contextmanager:**for data persistance instead of loading the model and metrics form memory at each server start aynccontextmanager loads them and keeps server runnning and resets model and metrics when server shutsdown  . 
+
 ## Latest Results (Test Set, n = 1,409)
 - **Search grid (`lr_params`):** `model__C` in `[0.1, 1, 10]`, `model__l1_ratio` in `[0, 1]` (selected `l1_ratio = 1` / L1 regularization with `liblinear`).
 - **F1 score:** `0.6165`
+- **roc_auc:** `0.848771`
 ---
 **Confusion Matrix/classification report:**
 

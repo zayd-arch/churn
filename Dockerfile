@@ -8,8 +8,8 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY apii.py churn_lr_pipeline.joblib metrics.json ./
+COPY app.py churn_lr_pipeline.joblib metrics.json ./
 
 EXPOSE 8000
 
-CMD ["uv","run","--no-sync","uvicorn","apii:app","--host","0.0.0.0","--port","8000"]
+CMD ["uv","run","--no-sync","uvicorn","app:app","--host","0.0.0.0","--port","8000"]
