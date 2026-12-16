@@ -59,8 +59,8 @@ app = FastAPI(lifespan=lifespan)
 @app.post("/predict_churn", response_model=PredictionRes)
 def predict(payload: DataInput, request: Request) -> PredictionRes:
     model = getattr(request.app.state, "model", None)
-    metrics: dict[str, Any] | None = getattr(request.app.state, "metrics", None)
-    target_names: list[str] = getattr(
+    metrics = getattr(request.app.state, "metrics", None)
+    target_names= getattr(
         request.app.state, "target_names", ["no", "yes"]
     )
 
