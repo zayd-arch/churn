@@ -1,7 +1,5 @@
 from contextlib import asynccontextmanager
 import json
-from typing import Any
-
 from fastapi import FastAPI, HTTPException, Request, status
 import joblib
 import pandas as pd
@@ -9,6 +7,9 @@ from pydantic import BaseModel
 
 
 class DataInput(BaseModel):
+    Tenure_Months: float
+    Monthly_Charges: float
+    Total_Charges: float
     Gender: str
     Senior_Citizen: str
     Partner: str
@@ -36,8 +37,6 @@ class PredictionRes(BaseModel):
     predicted_class: str
 
 
-COLUMN_RENAME_MAP: dict[str, str] = {
-}
 
 
 @asynccontextmanager
@@ -71,17 +70,16 @@ def predict(payload: DataInput, request: Request) -> PredictionRes:
         )
 
     features = pd.DataFrame([payload.model_dump()])
-    if COLUMN_RENAME_MAP:
-        features = features.rename(columns=COLUMN_RENAME_MAP)
+    features.columns = [c.replace("_", " ") for c in features.columns]
 
     try:
         idx = int(model.predict(features)[0])
         predicted_class = target_names[idx]
     except Exception as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Prediction failed: {exc}",
-        ) from exc
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail=f"Prediction failed: {exc}",
+    ) from exc
 
     best_params = metrics.get("best_params", {})
     best_params_str = (
@@ -91,7 +89,7 @@ def predict(payload: DataInput, request: Request) -> PredictionRes:
     return PredictionRes(
         roc_auc=float(metrics["roc_auc"]),
         f1_score=float(metrics["f1_score"]),
-        clf_report=str(metrics["classification_report"]),
+        clf_report=str(metrics["clf_report"]),
         best_params=best_params_str,
         class_idx=idx,
         predicted_class=predicted_class,
