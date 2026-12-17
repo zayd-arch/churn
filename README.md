@@ -16,10 +16,6 @@ Customer churn datasets are imbalanced (`1,035` non-churners vs. `374` churners 
 - **Validation & tuning:** stratified `80/20` train/test split (`random_state=42`). Hyperparameters tuned with 4-fold CV on the training set (`GridSearchCV`, `scoring="f1"`) over `C` (`[0.1, 1, 10]`) and `l1_ratio` (`[0, 1]`). The test set is used only for final evaluation.
 - **Artifacts:** `churn_lr_pipeline.joblib` (full fitted pipeline) and `metrics.json` (test metrics).
 ---
-## API endpoint
---**Input validation:**wiht the pydantic(BaseModel) module.
---**contextmanager:**for data persistance instead of loading the model and metrics form memory at each server start aynccontextmanager loads them and keeps server runnning and resets model and metrics when server shutsdown  . 
-
 ## Latest Results (Test Set, n = 1,409)
 - **Search grid (`lr_params`):** `model__C` in `[0.1, 1, 10]`, `model__l1_ratio` in `[0, 1]` (selected `l1_ratio = 1` / L1 regularization with `liblinear`).
 - **F1 score:** `0.6165`
